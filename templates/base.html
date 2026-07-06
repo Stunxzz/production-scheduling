@@ -1,0 +1,99 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{% block title %}Production Scheduling{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler.min.css"/>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}"/>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+<div class="page">
+  <!-- Sidebar -->
+  <aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
+    <div class="container-fluid">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <h1 class="navbar-brand navbar-brand-autodark">
+        <a href="{% url 'scheduling:dashboard' %}">🏭 ProdSched</a>
+      </h1>
+      <div class="collapse navbar-collapse" id="sidebar-menu">
+        <ul class="navbar-nav pt-lg-3">
+          <li class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <a class="nav-link" href="{% url 'scheduling:dashboard' %}">
+              <span class="nav-link-title">📊 Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item {% if 'schedule' in request.resolver_match.url_name %}active{% endif %}">
+            <a class="nav-link" href="{% url 'scheduling:schedule' %}">
+              <span class="nav-link-title">🗓️ Schedule</span>
+            </a>
+          </li>
+          <li class="nav-item {% if 'employee' in request.resolver_match.url_name %}active{% endif %}">
+            <a class="nav-link" href="{% url 'scheduling:employee_list' %}">
+              <span class="nav-link-title">👷 Employees</span>
+            </a>
+          </li>
+          <li class="nav-item {% if 'department' in request.resolver_match.url_name %}active{% endif %}">
+            <a class="nav-link" href="{% url 'scheduling:department_list' %}">
+              <span class="nav-link-title">🏢 Departments (PCT)</span>
+            </a>
+          </li>
+          <li class="nav-item {% if 'route' in request.resolver_match.url_name or 'stop' in request.resolver_match.url_name %}active{% endif %}">
+            <a class="nav-link" href="{% url 'scheduling:route_list' %}">
+              <span class="nav-link-title">🚌 Routes &amp; Stops</span>
+            </a>
+          </li>
+          {% if user.is_staff %}
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/" target="_blank">
+              <span class="nav-link-title">⚙️ Django Admin</span>
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+        <div class="mt-auto pb-3 px-3 text-secondary small">
+          {% if user.is_authenticated %}
+            Signed in as <strong>{{ user.username }}</strong>
+            <form method="post" action="{% url 'logout' %}" class="d-inline">{% csrf_token %}
+              <button class="btn btn-link btn-sm p-0 align-baseline" type="submit">Sign out</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="page-wrapper">
+    <div class="page-header d-print-none">
+      <div class="container-xl">
+        <div class="row g-2 align-items-center">
+          <div class="col">
+            <h2 class="page-title">{% block page_title %}{% endblock %}</h2>
+          </div>
+          <div class="col-auto ms-auto">{% block page_actions %}{% endblock %}</div>
+        </div>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="container-xl">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible" role="alert">
+              {{ message }}
+              <a class="btn-close" data-bs-dismiss="alert"></a>
+            </div>
+          {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/js/tabler.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

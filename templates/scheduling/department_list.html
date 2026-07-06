@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Departments (PCT){% endblock %}
+{% block page_title %}Departments (PCT){% endblock %}
+{% block page_actions %}
+  {% if user.is_staff %}<a href="{% url 'scheduling:department_add' %}" class="btn btn-primary">＋ Add department</a>{% endif %}
+{% endblock %}
+{% block content %}
+{% if not user.is_staff %}
+  <div class="alert alert-warning">Only Admin (Master) users can create or edit departments.</div>
+{% endif %}
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table">
+      <thead><tr><th>Name</th><th>Description</th><th>Status</th><th class="text-end">Employees</th><th></th></tr></thead>
+      <tbody>
+      {% for dept in departments %}
+        <tr>
+          <td><strong>{{ dept.name }}</strong></td>
+          <td class="text-secondary">{{ dept.description|default:"—" }}</td>
+          <td>{% if dept.is_active %}<span class="badge bg-green-lt">Active</span>{% else %}<span class="badge bg-secondary-lt">Inactive</span>{% endif %}</td>
+          <td class="text-end">{{ dept.employee_count }}</td>
+          <td class="text-end">
+            {% if user.is_staff %}<a class="btn btn-sm btn-outline-primary" href="{% url 'scheduling:department_edit' dept.pk %}">Edit</a>{% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-center text-secondary py-4">No departments.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

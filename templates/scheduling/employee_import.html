@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Import employees{% endblock %}
+{% block page_title %}Import employees from CSV{% endblock %}
+{% block content %}
+<div class="row"><div class="col-lg-7">
+  <div class="card">
+    <div class="card-body">
+      <p class="text-secondary">Upload a UTF-8 CSV file with the following header:</p>
+      <pre class="bg-light p-2 rounded">pin,first_name,last_name,department,route,stop</pre>
+      <p class="text-secondary small">Departments, routes and stops that don't exist yet are created automatically.
+        Existing employees (matched by PIN) are updated.</p>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Import</button>
+        <a href="{% url 'scheduling:employee_list' %}" class="btn btn-link">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit{% else %}Add{% endif %} employee{% endblock %}
+{% block page_title %}{% if object %}Edit employee {{ object.pin }}{% else %}Add employee{% endif %}{% endblock %}
+{% block content %}
+<div class="row"><div class="col-lg-7">
+  <div class="card">
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+          <div class="mb-3 {% if field.name == 'is_active' %}form-check form-switch{% endif %}">
+            {% if field.name == 'is_active' %}
+              {{ field }} <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {% else %}
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% endif %}
+            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary">Save employee</button>
+          <a href="{% url 'scheduling:employee_list' %}" class="btn btn-link">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div></div>
+{% endblock %}
+{% block extra_js %}
+<script>
+// Filter the Stop dropdown by the selected Route.
+(function () {
+  const routeSelect = document.getElementById("id_route");
+  const stopSelect = document.getElementById("id_stop");
+  if (!routeSelect || !stopSelect) return;
+  routeSelect.addEventListener("change", async function () {
+    stopSelect.innerHTML = '<option value="">---------</option>';
+    if (!this.value) return;
+    const resp = await fetch(`{% url 'scheduling:api_stops' %}?route=${this.value}`);
+    const data = await resp.json();
+    for (const stop of data.stops) {
+      const opt = document.createElement("option");
+      opt.value = stop.id;
+      opt.textContent = stop.name;
+      stopSelect.appendChild(opt);
+    }
+  });
+})();
+</script>
+{% endblock %}

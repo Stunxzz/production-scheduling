@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Schedule W{{ week }}/{{ year }} – {{ department.name }}{% endblock %}
+{% block page_title %}Schedule – Week {{ week }}/{{ year }}{% if department %} · {{ department.name }}{% endif %}{% endblock %}
+{% block page_actions %}
+  <a class="btn btn-outline-secondary"
+     href="{% url 'scheduling:schedule_export' %}?year={{ year }}&week={{ week }}&department={{ department.id }}">⬇ Export CSV</a>
+{% endblock %}
+{% block content %}
+
+<!-- Week / department selector -->
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-auto">
+        <label class="form-label mb-1">ISO week</label>
+        <div class="input-group">
+          <a class="btn btn-outline-secondary" href="?year={{ prev_year }}&week={{ prev_week }}&department={{ department.id }}">‹</a>
+          <input type="number" name="week" min="1" max="53" value="{{ week }}" class="form-control" style="width:90px">
+          <a class="btn btn-outline-secondary" href="?year={{ next_year }}&week={{ next_week }}&department={{ department.id }}">›</a>
+        </div>
+      </div>
+      <div class="col-auto">
+        <label class="form-label mb-1">Year</label>
+        <input type="number" name="year" value="{{ year }}" class="form-control" style="width:110px">
+      </div>
+      <div class="col-auto">
+        <label class="form-label mb-1">Department</label>
+        <select name="department" class="form-select">
+          {% for dept in departments %}
+            <option value="{{ dept.id }}" {% if dept.id == department.id %}selected{% endif %}>{{ dept.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto"><button class="btn btn-primary" type="submit">Load week</button></div>
+      <div class="col-auto ms-auto text-secondary small">
+        Week {{ week }}: {{ week_dates.0|date:"D d.m.Y" }} → {{ week_dates.6|date:"D d.m.Y" }}<br>
+        Rolling planning view: previous Fri–Sun + full week (10 days)
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Legend + bulk edit toolbar -->
+<div class="card mb-3">
+  <div class="card-body py-2 d-flex flex-wrap align-items-center gap-3">
+    <div class="small">
+      <span class="badge shift-badge shift-1">1</span> Shift 1
+      <span class="badge shift-badge shift-2 ms-1">2</span> Shift 2
+      <span class="badge shift-badge shift-3 ms-1">3</span> Shift 3
+      <span class="badge shift-badge shift-S ms-1">S</span> Sick
+      <span class="badge shift-badge shift-H ms-1">H</span> Holiday
+    </div>
+    <div class="vr d-none d-md-block"></div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <strong class="small">Bulk edit:</strong>
+      <select id="bulk-shift" class="form-select form-select-sm" style="width:130px">
+        <option value="">— clear —</option>
+        {% for key, label in shift_choices %}<option value="{{ key }}">{{ key }} · {{ label }}</option>{% endfor %}
+      </select>
+      <input id="bulk-machine" class="form-control form-control-sm" style="width:130px" placeholder="Machine (opt.)">
+      <button id="bulk-apply" class="btn btn-sm btn-outline-primary" type="button">Apply to selected rows × days</button>
+      <span class="small text-secondary">Tick rows on the left and day columns in the header. No day ticked = all days.</span>
+    </div>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      <span id="dirty-count" class="badge bg-yellow-lt text-yellow d-none">0 unsaved</span>
+      <button id="save-btn" class="btn btn-success btn-sm" type="button" disabled>💾 Save changes</button>
+    </div>
+  </div>
+</div>
+
+{% if not rows %}
+  <div class="alert alert-info">No active employees in this department.</div>
+{% else %}
+<div class="card">
+  <div class="table-responsive schedule-scroll">
+    <table class="table table-sm table-bordered schedule-table mb-0" id="schedule-table"
+           data-year="{{ year }}" data-week="{{ week }}">
+      <thead>
+        <tr>
+          <th class="sticky-col col-check"><input type="checkbox" id="check-all" class="form-check-input" title="Select all rows"></th>
+          <th class="sticky-col col-pin">PIN</th>
+          <th class="sticky-col col-name">Employee</th>
+          <th class="sticky-col col-stop">Route / Stop</th>
+          {% for d in dates %}
+            <th class="text-center day-head {% if d in week_dates %}in-week{% else %}prev-week{% endif %}">
+              <div><input type="checkbox" class="form-check-input day-check" value="{{ d|date:'Y-m-d' }}"></div>
+              <div class="small">{{ d|date:"D" }}</div>
+              <div class="fw-bold">{{ d|date:"d.m" }}</div>
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr data-employee="{{ row.employee.id }}">
+          <td class="sticky-col col-check"><input type="checkbox" class="form-check-input row-check"></td>
+          <td class="sticky-col col-pin"><span class="text-secondary">{{ row.employee.pin }}</span></td>
+          <td class="sticky-col col-name">
+            <a href="{% url 'scheduling:employee_edit' row.employee.id %}">{{ row.employee.last_name }}, {{ row.employee.first_name }}</a>
+          </td>
+          <td class="sticky-col col-stop small text-secondary">{{ row.employee.route.name }} · {{ row.employee.stop.name }}</td>
+          {% for cell in row.cells %}
+            <td class="sched-cell shift-{{ cell.shift|default:'none' }}"
+                data-employee="{{ row.employee.id }}"
+                data-date="{{ cell.date|date:'Y-m-d' }}">
+              <select class="cell-shift" title="Shift">
+                <option value=""></option>
+                {% for key, label in shift_choices %}
+                  <option value="{{ key }}" {% if cell.shift == key %}selected{% endif %}>{{ key }}</option>
+                {% endfor %}
+              </select>
+              <input class="cell-machine" value="{{ cell.machine }}" placeholder="—" title="Machine (free text)">
+            </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% csrf_token %}
+{% endblock %}
+{% block extra_js %}
+<script>
+  window.SCHEDULE_UPDATE_URL = "{% url 'scheduling:schedule_update' %}";
+</script>
+<script src="{% static 'js/schedule.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Routes & Stops{% endblock %}
+{% block page_title %}Routes &amp; Stops{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'scheduling:stop_add' %}" class="btn btn-outline-secondary">＋ Add stop</a>
+  <a href="{% url 'scheduling:route_add' %}" class="btn btn-primary">＋ Add route</a>
+{% endblock %}
+{% block content %}
+<div class="row row-cards">
+  {% for route in routes %}
+    <div class="col-md-6 col-xl-3">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">{{ route.name }}</h3>
+          <div class="card-actions">
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'scheduling:route_edit' route.pk %}">Rename</a>
+          </div>
+        </div>
+        <div class="list-group list-group-flush">
+          {% for stop in route.stops.all %}
+            <div class="list-group-item py-2">{{ stop.name }}</div>
+          {% empty %}
+            <div class="list-group-item text-secondary py-2">No stops yet.</div>
+          {% endfor %}
+        </div>
+        <div class="card-footer py-2">
+          <a class="small" href="{% url 'scheduling:stop_add' %}?route={{ route.pk }}">＋ Add stop to {{ route.name }}</a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12"><div class="alert alert-info">No routes yet. Create one or run <code>python manage.py seed</code>.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

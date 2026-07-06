@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Employees – Production Scheduling{% endblock %}
+{% block page_title %}Employees{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'scheduling:employee_import' %}" class="btn btn-outline-secondary">⬆ Import CSV</a>
+  <a href="{% url 'scheduling:employee_add' %}" class="btn btn-primary">＋ Add employee</a>
+{% endblock %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label mb-1">Search</label>
+        <input type="text" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="PIN or name…">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label mb-1">Department</label>
+        <select name="department" class="form-select">
+          <option value="">All</option>
+          {% for dept in departments %}
+            <option value="{{ dept.id }}" {% if request.GET.department == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label mb-1">Route</label>
+        <select name="route" class="form-select">
+          <option value="">All</option>
+          {% for route in routes %}
+            <option value="{{ route.id }}" {% if request.GET.route == route.id|stringformat:"s" %}selected{% endif %}>{{ route.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label mb-1">Status</label>
+        <select name="status" class="form-select">
+          <option value="">All</option>
+          <option value="active" {% if request.GET.status == "active" %}selected{% endif %}>Active</option>
+          <option value="inactive" {% if request.GET.status == "inactive" %}selected{% endif %}>Inactive</option>
+        </select>
+      </div>
+      <div class="col-auto"><button class="btn btn-primary">Filter</button></div>
+      <div class="col-auto"><a href="{% url 'scheduling:employee_list' %}" class="btn btn-link">Reset</a></div>
+      <div class="col-auto ms-auto text-secondary small">{{ page_obj.paginator.count }} employee(s)</div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table table-striped">
+      <thead class="sticky-top bg-white">
+        <tr><th>PIN</th><th>Name</th><th>Department</th><th>Route</th><th>Stop</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for emp in employees %}
+        <tr>
+          <td class="text-secondary">{{ emp.pin }}</td>
+          <td><strong>{{ emp.last_name }}</strong>, {{ emp.first_name }}</td>
+          <td><span class="badge bg-blue-lt">{{ emp.department.name }}</span></td>
+          <td>{{ emp.route.name }}</td>
+          <td>{{ emp.stop.name }}</td>
+          <td>
+            {% if emp.is_active %}<span class="badge bg-green-lt">Active</span>
+            {% else %}<span class="badge bg-secondary-lt">Inactive</span>{% endif %}
+          </td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'scheduling:employee_edit' emp.pk %}">Edit</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="text-center text-secondary py-4">No employees found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if is_paginated %}
+  <div class="card-footer d-flex align-items-center">
+    <p class="m-0 text-secondary">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</p>
+    <ul class="pagination m-0 ms-auto">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?{{ query_string }}&page={{ page_obj.previous_page_number }}">‹ Prev</a></li>
+      {% endif %}
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?{{ query_string }}&page={{ page_obj.next_page_number }}">Next ›</a></li>
+      {% endif %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

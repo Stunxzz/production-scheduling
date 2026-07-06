@@ -1,0 +1,57 @@
+/* ------------------------------------------------------------------ */
+/* Shift colors                                                        */
+/* ------------------------------------------------------------------ */
+.shift-1 { background-color: #fff3cd !important; }   /* Shift 1 – yellow */
+.shift-2 { background-color: #cfe2ff !important; }   /* Shift 2 – blue   */
+.shift-3 { background-color: #e2d9f3 !important; }   /* Shift 3 – purple */
+.shift-S { background-color: #f8d7da !important; }   /* Sick – red       */
+.shift-H { background-color: #d1e7dd !important; }   /* Holiday – green  */
+.shift-none { background-color: #ffffff; }
+
+.shift-badge { color: #1f2937; font-weight: 700; min-width: 26px; }
+.badge.shift-1 { border: 1px solid #d9b400; }
+.badge.shift-2 { border: 1px solid #4d7dd9; }
+.badge.shift-3 { border: 1px solid #8b5fbf; }
+.badge.shift-S { border: 1px solid #c9505d; }
+.badge.shift-H { border: 1px solid #3f9d6f; }
+
+/* ------------------------------------------------------------------ */
+/* Schedule grid                                                       */
+/* ------------------------------------------------------------------ */
+.schedule-scroll { max-height: calc(100vh - 320px); overflow: auto; }
+
+.schedule-table { border-collapse: separate; border-spacing: 0; }
+.schedule-table thead th {
+  position: sticky; top: 0; z-index: 5;
+  background: #f8fafc; box-shadow: inset 0 -1px 0 #dbe0e6;
+}
+.schedule-table th.day-head.prev-week { background: #eef1f4; color: #6b7280; }
+.schedule-table th.day-head.in-week   { background: #f0f6ff; }
+
+/* Sticky first columns */
+.schedule-table .sticky-col { position: sticky; background: #fff; z-index: 3; }
+.schedule-table thead .sticky-col { z-index: 6; background: #f8fafc; }
+.schedule-table .col-check { left: 0;    min-width: 36px;  }
+.schedule-table .col-pin   { left: 36px; min-width: 76px;  }
+.schedule-table .col-name  { left: 112px; min-width: 170px; }
+.schedule-table .col-stop  { left: 282px; min-width: 170px; box-shadow: inset -1px 0 0 #dbe0e6; }
+
+.sched-cell { min-width: 84px; padding: 2px 4px !important; vertical-align: top; }
+.sched-cell select.cell-shift {
+  width: 100%; border: none; background: transparent;
+  font-weight: 700; text-align: center; cursor: pointer;
+  padding: 1px 0; font-size: 0.9rem; appearance: auto;
+}
+.sched-cell input.cell-machine {
+  width: 100%; border: none; background: transparent;
+  font-size: 0.72rem; color: #495057; text-align: center;
+  border-top: 1px dashed #ced4da; padding: 1px 0;
+}
+.sched-cell select:focus, .sched-cell input:focus { outline: 2px solid #4d7dd9; border-radius: 2px; }
+.sched-cell.dirty { box-shadow: inset 0 0 0 2px #f59f00; }
+
+tr.row-selected .sticky-col { background: #fff9db !important; }
+
+@media (max-width: 768px) {
+  .schedule-table .col-stop { display: none; }
+}
